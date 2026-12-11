@@ -6,7 +6,7 @@
    const kit = ForestMapKit;
    const map = await kit.loadMap('sample/cells/A1/map.json', '../../');     // the map file, and the kit folder (tiles/, overlays/, objects/)
    kit.drawMap(ctx, map, camera, [actor]);                                   // actor: { x, y, r, draw(ctx) }  (x, y = feet, r = body radius)
-   kit.move(map, actor, dx, dy);                                             // slides along walls, never enters a blocked polygon
+   kit.move(map, actor, dx, dy);                                             // slides along walls and round corners, never ends inside a blocked polygon
    const world = await kit.loadWorld('sample/world.json', '../../');        // a grid of maps
    const next = kit.travel(world, 'A1', actor);                              // { cell, map } when the actor crossed an edge, else null
 */
@@ -31,9 +31,10 @@ const ForestMapKit = (() => {
       if (o.collision === 'ground') m.under.push({ im, x: o.x, y: o.y, sortY: o.sortY });                    // lying objects: always under actors
       else if (o.pieces && o.pieces.length) for (const p of o.pieces) m.sorted.push({ im, sx: p.srcX, sw: p.srcW, x: p.x, y: o.y, h: o.h, sortY: p.sortY });   // a long object, slice by slice
       else m.sorted.push({ im, x: o.x, y: o.y, sortY: o.sortY });
-      for (const poly of [o.feet, ...(o.parts || [])]) if (poly) m.blockers.push({ poly, box: bbox(poly) });
+      for (const poly of [o.feet, ...(o.parts || [])]) if (poly) addBlocker(m, poly);
     });
-    for (const poly of (data.water && data.water.polygons) || []) { const b = { poly, box: bbox(poly) }; m.water.push(b); m.blockers.push(b); }
+    for (const poly of (data.water && data.water.polygons) || []) { const b = addBlocker(m, poly); if (b) m.water.push(b); }
+    for (const poly of data.collisionFills || []) addBlocker(m, poly);            // fills between touching outlines (tools/smooth-collision.js)
     m.sorted.sort((a, b) => a.sortY - b.sortY);
     return m;
   }
@@ -68,66 +69,110 @@ const ForestMapKit = (() => {
   }
 
   // ---- collision: the actor is an oval on the ground (radius r, 1.6 x flatter in y, like a top-down body)
+  // All collision maths runs in "ground space", where y is stretched by groundScaleY so the oval becomes a circle of radius r.
   const groundScaleY = 1.6;
-  function contact(m, x, y, r) {
-    if (x < r || y < r || x > m.size - r || y > m.size - r) return null;
-    let closest = null;
-    let distanceSquared = r * r;
-    for (const { box, poly } of m.blockers) {
-      if (x < box[0] - r || x > box[2] + r || y < box[1] - r || y > box[3] + r) continue;
-      const inside = inPoly(x, y, poly);
-      if (inside) return [0, 0];
-      for (let i = 0; i < poly.length; i++) {
-        const a = poly[i], b = poly[(i + 1) % poly.length];
-        const dx = b[0] - a[0], dy = (b[1] - a[1]) * groundScaleY;
-        const px = x - a[0], py = (y - a[1]) * groundScaleY;
-        const lengthSquared = dx * dx + dy * dy;
-        if (!lengthSquared) continue;
-        const t = Math.max(0, Math.min(1, (px * dx + py * dy) / lengthSquared));
-        const nx = px - t * dx, ny = py - t * dy;
-        const squared = nx * nx + ny * ny;
-        if (squared < distanceSquared) {
-          distanceSquared = squared;
-          const length = Math.sqrt(squared);
-          closest = length ? [nx / length, ny / length] : [0, 0];
-        }
-      }
+
+  // Collision outlines are traced from the artwork, so they carry pixel staircases (the pond edge steps every 4 px) and
+  // near-duplicate points. A body sliding along such an edge catches on every step. Simplify each outline once, at load:
+  // drop points that lie within outlineTolerance (ground px) of the simplified edge. Real shape (notches deeper than
+  // the tolerance) is kept, and no outline moves by more than the tolerance.
+  const outlineTolerance = 1;
+  function simplifyOutline(poly) {
+    const pts = [];
+    for (const [x, y] of poly) { const last = pts[pts.length - 1]; if (!last || last[0] !== x || last[1] !== y) pts.push([x, y]); }
+    if (pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+    if (pts.length < 4) return pts;
+    const gap = (p, a, b) => {                    // distance from p to segment a-b, in ground space
+      const dx = b[0] - a[0], dy = (b[1] - a[1]) * groundScaleY, px = p[0] - a[0], py = (p[1] - a[1]) * groundScaleY, l = dx * dx + dy * dy;
+      const t = l ? Math.max(0, Math.min(1, (px * dx + py * dy) / l)) : 0;
+      return Math.hypot(px - t * dx, py - t * dy);
+    };
+    const keep = new Array(pts.length).fill(false);
+    function dp(i, j) {                           // Douglas-Peucker between kept points i and j (j may wrap past the end)
+      let far = -1, worst = outlineTolerance;
+      for (let k = i + 1; k < j; k++) { const d = gap(pts[k % pts.length], pts[i % pts.length], pts[j % pts.length]); if (d > worst) { worst = d; far = k; } }
+      if (far < 0) return;
+      keep[far % pts.length] = true; dp(i, far); dp(far, j);
     }
-    return closest;
+    let opposite = 0, best = -1;                  // split the closed outline at point 0 and the point farthest from it
+    for (let k = 1; k < pts.length; k++) { const d = Math.hypot(pts[k][0] - pts[0][0], (pts[k][1] - pts[0][1]) * groundScaleY); if (d > best) { best = d; opposite = k; } }
+    keep[0] = keep[opposite] = true;
+    dp(0, opposite); dp(opposite, pts.length);
+    const out = pts.filter((_, k) => keep[k]);
+    return out.length >= 3 ? out : pts;
+  }
+  function addBlocker(m, poly) {
+    const clean = simplifyOutline(poly);
+    if (clean.length < 3) return null;
+    const b = { poly: clean, box: bbox(clean), source: poly };
+    m.blockers.push(b);
+    return b;
   }
 
+  // How far the body at (x, y) overlaps one outline: { depth, nx, ny } in ground space, (nx, ny) pointing out of the
+  // outline towards where the body should go. null when there is no overlap.
+  function overlap(b, x, y, r) {
+    const { box, poly } = b;
+    if (x < box[0] - r || x > box[2] + r || y < box[1] - r / groundScaleY || y > box[3] + r / groundScaleY) return null;
+    let best = Infinity, cx = 0, cy = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], c = poly[(i + 1) % poly.length];
+      const dx = c[0] - a[0], dy = (c[1] - a[1]) * groundScaleY;
+      const px = x - a[0], py = (y - a[1]) * groundScaleY;
+      const l = dx * dx + dy * dy;
+      const t = l ? Math.max(0, Math.min(1, (px * dx + py * dy) / l)) : 0;
+      const ex = px - t * dx, ey = py - t * dy, d = ex * ex + ey * ey;
+      if (d < best) { best = d; cx = ex; cy = ey; }
+    }
+    const d = Math.sqrt(best);
+    if (inPoly(x, y, poly)) {                     // centre inside the outline: leave by the nearest edge
+      return d ? { depth: d + r, nx: -cx / d, ny: -cy / d } : { depth: r, nx: 0, ny: -1 };
+    }
+    if (d >= r) return null;
+    return d ? { depth: r - d, nx: cx / d, ny: cy / d } : { depth: r, nx: 0, ny: -1 };
+  }
+  // A map edge with no neighbour (set by loadWorld) is a straight wall, so the body slides along it like any other.
+  function edgeOverlap(m, x, y, r) {
+    const w = m.walls; if (!w) return null;
+    let worst = null;
+    const test = (gap, nx, ny) => { if (gap < r && (!worst || r - gap > worst.depth)) worst = { depth: r - gap, nx, ny }; };
+    if (w.W) test(x, 1, 0);
+    if (w.E) test(m.size - x, -1, 0);
+    if (w.N) test(y * groundScaleY, 0, 1);
+    if (w.S) test((m.size - y) * groundScaleY, 0, -1);
+    return worst;
+  }
+  function deepest(m, x, y, r) {
+    let worst = edgeOverlap(m, x, y, r);
+    for (const b of m.blockers) { const o = overlap(b, x, y, r); if (o && (!worst || o.depth > worst.depth)) worst = o; }
+    return worst;
+  }
+  // The body may stand partly past an open map edge (that is how it walks into the next map); outlines count everywhere.
   function blocked(m, x, y, r) {
-    return contact(m, x, y, r) !== null;
+    if (edgeOverlap(m, x, y, r)) return true;
+    for (const b of m.blockers) if (overlap(b, x, y, r)) return true;
+    return false;
   }
 
+  // Move with sliding: advance in short steps; after each step, push the body back out of anything it overlaps,
+  // along the shortest way out. Walking into a wall at an angle keeps the part of the motion that runs along the wall,
+  // so the body slides along edges and rounds corners and rocks. Where it cannot get free (a gap narrower than the body)
+  // it stays where it was: it never ends a step inside a blocker.
+  const stepLength = 2;                           // ground px per step; far less than the body radius, so nothing is skipped
+  const skin = 0.01;
   function move(m, actor, dx, dy) {
-    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy * groundScaleY) / 2));
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy * groundScaleY) / stepLength));
+    const sx = dx / steps, sy = dy / steps;
     for (let i = 0; i < steps; i++) {
-      let sx = dx / steps, sy = dy / steps;
-      // Advance to contact, then spend the remaining movement along the obstacle.
-      // A second contact allows the slide to stop cleanly at intersecting blockers.
-      for (let attempt = 0; attempt < 3 && Math.hypot(sx, sy) > 0.001; attempt++) {
-        const hit = contact(m, actor.x + sx, actor.y + sy, actor.r);
-        if (!hit) {
-          actor.x += sx;
-          actor.y += sy;
-          break;
-        }
-        let clear = 0, solid = 1;
-        for (let j = 0; j < 8; j++) {
-          const fraction = (clear + solid) / 2;
-          if (blocked(m, actor.x + sx * fraction, actor.y + sy * fraction, actor.r)) solid = fraction;
-          else clear = fraction;
-        }
-        actor.x += sx * clear;
-        actor.y += sy * clear;
-        const [nx, ny] = hit;
-        const remainder = 1 - clear;
-        const inward = Math.min(0, (sx * nx + sy * groundScaleY * ny) * remainder);
-        if (!inward) break;
-        sx = sx * remainder - inward * nx;
-        sy = sy * remainder - inward * ny / groundScaleY;
+      let x = actor.x + sx, y = actor.y + sy;
+      for (let k = 0; k < 6; k++) {
+        const o = deepest(m, x, y, actor.r);
+        if (!o) break;
+        x += o.nx * (o.depth + skin);
+        y += o.ny * (o.depth + skin) / groundScaleY;
       }
+      if (blocked(m, x, y, actor.r)) continue;    // pinched: stay put for this step
+      actor.x = x; actor.y = y;
     }
   }
   function freeNear(m, x, y, r) {                 // the nearest open spot (to place an actor)
@@ -143,7 +188,10 @@ const ForestMapKit = (() => {
     const w = { data, base: dirname(url), kitBase, maps: new Map() };
     w.cell = async name => {
       const c = data.cells[name]; if (!c) return null;
-      if (!w.maps.has(name)) w.maps.set(name, loadMap(w.base + c.folder + 'map.json', kitBase));
+      if (!w.maps.has(name)) w.maps.set(name, loadMap(w.base + c.folder + 'map.json', kitBase).then(m => {
+        m.walls = { N: !c.neighbours.N, S: !c.neighbours.S, W: !c.neighbours.W, E: !c.neighbours.E };
+        return m;
+      }));
       return w.maps.get(name);
     };
     return w;
@@ -156,8 +204,13 @@ const ForestMapKit = (() => {
     const next = c.neighbours[side];
     if (!next) { actor.x = Math.max(actor.r, Math.min(S - actor.r, actor.x)); actor.y = Math.max(actor.r, Math.min(S - actor.r, actor.y)); return null; }
     const map = await w.cell(next);
-    if (side === 'W') actor.x += S; else if (side === 'E') actor.x -= S; else if (side === 'N') actor.y += S; else actor.y -= S;
-    if (blocked(map, actor.x, actor.y, actor.r)) [actor.x, actor.y] = freeNear(map, actor.x, actor.y, actor.r);
+    const x = side === 'W' ? actor.x + S : side === 'E' ? actor.x - S : actor.x;
+    const y = side === 'N' ? actor.y + S : side === 'S' ? actor.y - S : actor.y;
+    if (blocked(map, x, y, actor.r)) {           // the neighbour has something standing right at this edge: it acts as a wall here
+      actor.x = Math.max(0, Math.min(S - 0.01, actor.x)); actor.y = Math.max(0, Math.min(S - 0.01, actor.y));
+      return null;
+    }
+    actor.x = x; actor.y = y;
     return { cell: next, map };
   }
 
