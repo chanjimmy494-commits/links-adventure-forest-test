@@ -20,23 +20,23 @@
 #attack{display:none;position:fixed;right:20px;bottom:45px;width:86px;height:86px;border-radius:50%;border:2px solid #e3e9f0a8;background:#262d39b9;color:white;font:bold 15px system-ui;touch-action:none;z-index:11}
 @media(pointer:coarse){#attack{display:block}}
 @media(pointer:coarse) and (orientation:portrait){#touchpad{left:12px;transform:none;width:174px;height:174px}#attack{right:18px}}
-#version{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));max-width:130px;text-align:right;font:11px/1.3 system-ui,sans-serif;color:#fffb;background:#0008;padding:3px 7px;border-radius:4px;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:12}
-@media(pointer:coarse){#hud{max-width:calc(100vw - 170px)}#version{font-size:10px}}
+#titlebar{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 3px) max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));font:12px/16px system-ui,sans-serif;color:#fffc;background:#0009;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:12}
+#hud{top:calc(env(safe-area-inset-top) + 30px)}
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="hud">Loading forest map and artwork…</div>
-<div id="version" aria-label="Game version"></div>
+<div id="titlebar"></div>
 <div id="touchpad" aria-label="Touch movement control"><div class="disc"></div><div class="cross"></div><span class="arrow up">▲</span><span class="arrow down">▼</span><span class="arrow left">◀</span><span class="arrow right">▶</span><div class="thumb"></div></div>
 <button id="attack" type="button">SWORD</button>
 <script src="../../../asset-paths.js"></script>
 <script src="forest-map-runtime.js"></script>
 <script>
 'use strict';
-// Build label shown in the top-right corner. Change it here for each new build.
-const GAME_VERSION = 'v0.2 · collision fix · 2026-12-11';
-document.getElementById('version').textContent = GAME_VERSION;
+// Version and date shown in the strip across the top of the screen. Change them here for each new build.
+const GAME_VERSION = 'v0.3', BUILD_DATE = '2026-12-11';
+document.getElementById('titlebar').textContent = `Link's Adventure · ${GAME_VERSION} · ${BUILD_DATE}`;
 // A whole world from the tool's "Export world (.zip)", unzipped next to this page as sample/ (world.json + cells/<A1>/map.json).
 // The kit folder (tiles/, overlays/, objects/) is two levels up: this page lives in ForestMapKit/examples/html/.
 // Serve the kit folder over http (python -m http.server, VS Code Live Server, ...): browsers do not fetch json from file://.
@@ -44,8 +44,8 @@ const WORLD = 'sample/world.json', KIT = '../../';
 const kit = ForestMapKit;
 const view = document.getElementById('view'), ctx = view.getContext('2d'), hud = document.getElementById('hud');
 const ZOOM = matchMedia('(pointer:coarse)').matches ? 0.7 : 0.8;
-window.addEventListener('error',e=>{hud.textContent='Game error: '+e.message;});
-window.addEventListener('unhandledrejection',e=>{hud.textContent='Loading error: '+String(e.reason?.message||e.reason);});                              // 1 = native pixels (a person is 63 px tall); try 0.5 to see more of the map
+window.addEventListener('error',e=>{hud.hidden=false;hud.textContent='Game error: '+e.message;});
+window.addEventListener('unhandledrejection',e=>{hud.hidden=false;hud.textContent='Loading error: '+String(e.reason?.message||e.reason);});                              // 1 = native pixels (a person is 63 px tall); try 0.5 to see more of the map
 const keys = new Set();
 addEventListener('keydown', e => { keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key === 'c') showCol = !showCol; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
@@ -166,8 +166,9 @@ Move: WASD / arrows / D-pad   |   Sword: Space / J / touch
 Walk through map edges to explore 4 connected forest sections`;
     requestAnimationFrame(frame);
   }
+  hud.hidden = true;   // playing: only the title strip shows (the box comes back for errors)
   requestAnimationFrame(frame);
-})().catch(e => { hud.textContent = 'Could not start: ' + e.message + '\\nRun START_WINDOWS.bat (or serve this folder over HTTP).'; console.error(e); });
+})().catch(e => { hud.hidden = false; hud.textContent = 'Could not start: ' + e.message + '\\nRun START_WINDOWS.bat (or serve this folder over HTTP).'; console.error(e); });
 </script>
 </body>
 </html>
