@@ -1,0 +1,102 @@
+  html, body { margin: 0; height: 100%; background: #17181d; color: #ddd; font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; image-rendering: pixelated; }
+  #hud { position: fixed; left: 10px; top: 8px; background: #000a; padding: 6px 10px; border-radius: 4px; white-space: pre; pointer-events:none; max-width:calc(100vw - 20px); }
+  #touchpad { display:none; position:fixed; left:max(14px,env(safe-area-inset-left)); bottom:max(18px,env(safe-area-inset-bottom)); width:clamp(124px,40vmin,174px); height:clamp(124px,40vmin,174px); z-index:10; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #touchpad .disc {position:absolute;inset:5px;border-radius:50%;background:rgba(20,24,31,.52);border:2px solid rgba(255,255,255,.36);box-shadow:0 2px 15px #0007;}
+  #touchpad .cross {position:absolute;left:50%;top:50%;width:60%;height:60%;transform:translate(-50%,-50%);background:rgba(255,255,255,.14);clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%);}
+  #touchpad .thumb {position:absolute;left:50%;top:50%;width:31%;height:31%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(225,231,238,.27);border:2px solid rgba(255,255,255,.56);pointer-events:none;}
+  #touchpad .arrow {position:absolute;color:#fff9;font-size:clamp(18px,5.5vmin,25px);line-height:1;font-weight:bold;pointer-events:none;}
+  #touchpad .up {left:50%;top:9%;transform:translateX(-50%)} #touchpad .down {left:50%;bottom:9%;transform:translateX(-50%)} #touchpad .left {left:9%;top:50%;transform:translateY(-50%)} #touchpad .right {right:9%;top:50%;transform:translateY(-50%)}
+  /* Touch controls: D-pad bottom-left, sword bottom-right, in portrait and landscape alike. On a computer press T to show them. */
+  @media (pointer:coarse) {#touchpad{display:block} #hud{font-size:11px;white-space:pre-wrap;}}
+  body.touch-controls #touchpad, body.touch-controls #attack, body.touch-controls #guard {display:block}
+
+#attack{display:none;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(124px,40vmin,174px)/2 - clamp(72px,22vmin,86px)/2);width:clamp(72px,22vmin,86px);height:clamp(72px,22vmin,86px);border-radius:50%;border:2px solid rgba(255,255,255,.34);background:rgba(255,255,255,.07);color:white;padding:0;touch-action:none;z-index:11}
+#guard{display:none;position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + clamp(72px,22vmin,86px) + 12px);bottom:max(14px,env(safe-area-inset-bottom));width:clamp(54px,16vmin,64px);height:clamp(54px,16vmin,64px);border-radius:50%;border:2px solid rgba(255,255,255,.34);background:rgba(255,255,255,.07);color:white;padding:0;touch-action:none;z-index:11}
+#guard.on,#attack:active{background:rgba(255,255,255,.24)}
+#attack svg,#guard svg{display:block;margin:auto;width:58%;height:58%;fill:#fff;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55));pointer-events:none}
+#guard svg{width:54%;height:54%}
+@media(pointer:coarse){#attack,#guard{display:block}}
+#titlebar{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 3px) max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));font:12px/16px system-ui,sans-serif;color:#fffc;background:#0009;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:12}
+#hud{top:calc(env(safe-area-inset-top) + 30px)}
+/* v0.7: hearts, keys and gloves under the title strip; a message box for things that happen (chests, doors, the gloves). */
+#status{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 27px);display:flex;gap:5px;align-items:center;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:12;font:bold 13px/18px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+#status .heart{position:relative;width:20px;height:20px;background-size:20px 20px;background-repeat:no-repeat;image-rendering:pixelated}
+#status .heart i{position:absolute;left:0;top:0;bottom:0;background-size:20px 20px;background-repeat:no-repeat;image-rendering:pixelated}
+#status img{width:20px;height:20px;image-rendering:pixelated}
+#status .gap{width:6px}
+#status #hint{font-weight:normal;opacity:.85;margin-left:6px}
+#msg{display:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%);max-width:min(78vw,480px);background:#0b0d12e0;border:2px solid #f2e9c8aa;border-radius:6px;padding:7px 12px;color:#fff;font:14px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;z-index:13}
+/* v0.8: the Armory (button top right; a panel with the sword cards) */
+#armoryBtn{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 26px);z-index:14;font:bold 12px system-ui,sans-serif;color:#fff;background:#262d39d6;border:2px solid #e3e9f0a8;border-radius:6px;padding:5px 10px;touch-action:manipulation;cursor:pointer}
+#armory{display:none;position:fixed;inset:0;z-index:20;background:#080a10f2;color:#f3ecd6;overflow:auto;padding:calc(env(safe-area-inset-top) + 28px) max(12px,env(safe-area-inset-right)) 18px max(12px,env(safe-area-inset-left));font:14px/1.35 system-ui,sans-serif;box-sizing:border-box}
+#armory.open{display:block}
+#armory .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#armory h2{margin:0;font:bold 21px Georgia,serif;color:#f4d26b;flex:1}
+#armory .purse{display:flex;align-items:center;gap:4px;font-weight:bold}
+#armory .purse img{width:22px;height:22px;image-rendering:pixelated}
+#armory button{font:bold 13px system-ui,sans-serif;color:#fff;background:#2d3546;border:2px solid #c9a94d;border-radius:6px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+#armory button:disabled{opacity:.45;cursor:default}
+#armory .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start}
+#armory .slot{position:relative;background:#141a28;border:2px solid #3e4560;border-radius:8px;padding:5px;text-align:center;cursor:pointer;color:inherit;font:inherit}
+#armory .slot img.th{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block}
+#armory .slot.dim img.th{filter:grayscale(1) brightness(.32)}
+#armory .slot .q{position:absolute;left:0;right:0;top:32%;font:bold 26px Georgia,serif;color:#cfd6e6aa}
+#armory .slot.sel{border-color:#f4d26b;box-shadow:0 0 0 2px #f4d26b55}
+#armory .slot .nm{font-size:12px;font-weight:bold;margin-top:4px;line-height:1.2}
+#armory .slot .tag{font-size:11px;color:#b9c3d6}
+#armory .slot.eq .tag{color:#8fe08f}
+#armory .card{width:auto;height:auto;max-width:100%;max-height:min(60vh,640px);display:block;margin:0 auto 8px;border-radius:6px}
+#armory .pop{position:fixed;inset:0;z-index:25;background:#000000c4;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box}
+#armory .popbox{position:relative;background:#141a28;border:2px solid #c9a94d;border-radius:10px;padding:14px 12px 12px;width:min(640px,100%);max-height:100%;overflow:auto;box-sizing:border-box;box-shadow:0 8px 40px #000}
+#armory .popbox .x{position:absolute;top:6px;right:6px;z-index:1;width:38px;height:38px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#262d39e6}
+#armory .card.dim{filter:grayscale(.85) brightness(.55)}
+#armory .info{max-width:640px;margin:0 auto}
+#armory .info b{color:#f4d26b}
+#armory .note{font-size:12px;color:#aab3c5;margin-top:6px}
+#armory .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#armory .foot{margin-top:16px;border-top:1px solid #333a4d;padding-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:#aab3c5}
+#armory .foot button{border-color:#a5464b;background:#3a2328}
+@media (min-aspect-ratio:5/4){#armory .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}#armory .popbox{display:flex;gap:14px;align-items:center;width:min(980px,100%)}#armory .popbox .card{max-height:calc(100vh - 70px);max-width:58%;margin:0;flex:none}#armory .popbox .info{flex:1;min-width:0;margin:0;padding-right:34px}}
+
+/* v0.9: the MAP button, and the panel shared by the forge, the dojo, the merchant and the pause map */
+#mapBtn{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 88px);top:calc(env(safe-area-inset-top) + 26px);z-index:14;font:bold 12px system-ui,sans-serif;color:#fff;background:#262d39d6;border:2px solid #e3e9f0a8;border-radius:6px;padding:5px 10px;touch-action:manipulation;cursor:pointer}
+#panel{display:none;position:fixed;inset:0;z-index:20;background:#080a10f2;color:#f3ecd6;overflow:auto;padding:calc(env(safe-area-inset-top) + 28px) max(12px,env(safe-area-inset-right)) 18px max(12px,env(safe-area-inset-left));font:14px/1.35 system-ui,sans-serif;box-sizing:border-box}
+#panel.open{display:block}
+#panel .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#panel h2{margin:0;font:bold 21px Georgia,serif;color:#f4d26b;flex:1}
+#panel .purse{display:flex;align-items:center;gap:3px;font-weight:bold;flex-wrap:wrap}
+#panel img{width:22px;height:22px;image-rendering:pixelated;vertical-align:middle}
+#panel button{font:bold 13px system-ui,sans-serif;color:#fff;background:#2d3546;border:2px solid #c9a94d;border-radius:6px;padding:7px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+#panel button:disabled{opacity:.45;cursor:default}
+#panel .lead{margin:4px 0 10px;color:#e8dfc4}
+#panel .note{margin:0 0 8px;color:#9fe39a;font-weight:bold}
+#panel .list{display:grid;gap:8px;max-width:760px}
+#panel .row{display:flex;align-items:center;gap:10px;background:#141a28;border:2px solid #3e4560;border-radius:8px;padding:8px}
+#panel .row>img{width:42px;height:42px}
+#panel .row .txt{flex:1;min-width:0}
+#panel .row.done{opacity:.6}
+#panel small{color:#c7c0aa}
+#panel .need{display:inline-flex;align-items:center;gap:2px;margin-right:6px;color:#ff9d8a;font-size:13px}
+#panel .need.ok{color:#9fe39a}
+#panel .need img{width:18px;height:18px}
+#panel .rank{background:#141a28;border:2px solid #3e4560;border-radius:8px;padding:8px}
+#panel .bar{height:8px;background:#2a3042;border-radius:4px;margin-top:6px;overflow:hidden}
+#panel .bar i{display:block;height:100%;background:#f4d26b}
+#panel .mapwrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+#panel .mapbox{position:relative;width:min(86vw,58vh,560px);flex:none}
+#panel #mapcv{display:block;width:100%;height:auto;aspect-ratio:1;border:2px solid #c9a94d;border-radius:6px;touch-action:none;cursor:grab;box-sizing:border-box}
+#panel #mapcv.drag{cursor:grabbing}
+#panel .mapzoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+#panel .mapzoom button{width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(16,20,30,.62);color:#fff;font:bold 22px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+#panel .mapzoom button[data-mz=me]{font-size:18px}
+#panel .side .mzhelp{color:#9aa3b8;font-size:13px}
+#panel .side{flex:1;min-width:200px}
+#panel .side p{margin:0 0 8px}
+#panel .side .hint{color:#f4d26b}
+#panel .empty{color:#6c7898}
+
+/* v0.18.2: a small home button at the right end of the title strip: back to the title screen (progress is saved first) */
+#homeBtn{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 1px);z-index:15;width:24px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.5;background:transparent;border:1px solid #fff4;border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#homeBtn:hover,#homeBtn:focus-visible{opacity:.9;background:#0006}
+#homeBtn:active{opacity:1}

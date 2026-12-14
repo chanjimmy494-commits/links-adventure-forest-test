@@ -48,6 +48,7 @@ const ForestMapKit = (() => {
     ctx.drawImage(m.tile, 0, 0, m.size, m.size);
     ctx.drawImage(m.overlay, 0, 0, m.size, m.size);
     for (const e of m.under) ctx.drawImage(e.im, e.x, e.y);
+    drawShadows(ctx, m);
     const items = m.sorted.slice();
     for (const a of actors || []) items.push({ actor: a, sortY: a.y });
     items.sort((a, b) => a.sortY - b.sortY);
@@ -56,7 +57,43 @@ const ForestMapKit = (() => {
       else if (e.sw !== undefined) ctx.drawImage(e.im, e.sx, 0, e.sw, e.h, e.x, e.y, e.sw, e.h);
       else ctx.drawImage(e.im, e.x, e.y);
     }
+    // v0.17: no see-through. Anything drawn after an actor (a roof, a tree top, the gate arch) hides it fully, as Jason asked.
     ctx.restore();
+  }
+
+  // ---- v0.16 depth: soft shadows cast by standing objects, toward the lower right (light from the upper left).
+  // All shadows go into one layer per map, so overlaps never double up; the layer is rebuilt only when objects change.
+  const SH_A = 0.50, SH_B = 0.20, SH_ALPHA = 0.28;
+  const imId = new WeakMap(); let imNext = 1;
+  const idOf = im => { let n = imId.get(im); if (!n) { n = imNext++; imId.set(im, n); } return n; };
+  let shCache = null;
+  function shadowKey(m) {
+    let k = m.sorted.length * 7919;
+    for (const e of m.sorted) k = (k * 31 + e.x * 7 + e.sortY * 13 + (e.sx || 0) + idOf(e.im) * 101) % 2147483647;
+    return k;
+  }
+  function drawShadows(ctx, m) {
+    if (typeof document === 'undefined' || !m.sorted.length) return;
+    const key = shadowKey(m);
+    if (!shCache || shCache.m !== m || shCache.key !== key) {
+      const cv = (shCache && shCache.cv) || document.createElement('canvas');
+      if (cv.width !== m.size || cv.height !== m.size) { cv.width = m.size; cv.height = m.size; }
+      const c = cv.getContext('2d'); if (!c) return;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, m.size, m.size);
+      c.imageSmoothingEnabled = false;
+      for (const e of m.sorted) {
+        if (!e.im || e.noShadow) continue;
+        const X = e.x, Y = e.y, B = e.sortY;          // a point h above the base B lands h*SH_A right and h*SH_B below it
+        c.setTransform(1, 0, -SH_A, -SH_B, X + SH_A * (B - Y), B + SH_B * (B - Y));
+        if (e.sw !== undefined) c.drawImage(e.im, e.sx, 0, e.sw, e.h, 0, 0, e.sw, e.h);
+        else c.drawImage(e.im, 0, 0);
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'source-in'; c.fillStyle = '#0a1408'; c.fillRect(0, 0, m.size, m.size);
+      c.globalCompositeOperation = 'source-over';
+      shCache = { m, key, cv };
+    }
+    ctx.save(); ctx.globalAlpha = SH_ALPHA; ctx.drawImage(shCache.cv, 0, 0); ctx.restore();
   }
   function drawCollision(ctx, m, cam) {           // debug view: blocking polygons (red) and water (cyan)
     ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y)); ctx.lineWidth = 2;
