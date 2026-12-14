@@ -1,0 +1,79 @@
+{
+ "format": "forest-map-kit-world",
+ "version": 2,
+ "generator": "Link's Adventure dungeon builder",
+ "name": "Tide Shrine",
+ "cols": 3,
+ "rows": 3,
+ "cellSize": 1248,
+ "pixelsPerMetre": 37,
+ "outerEdgesBlocked": true,
+ "cells": {
+  "B3": {
+   "col": 1,
+   "row": 2,
+   "folder": "cells/B3/",
+   "neighbours": {
+    "N": "B2",
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "B2": {
+   "col": 1,
+   "row": 1,
+   "folder": "cells/B2/",
+   "neighbours": {
+    "N": "B1",
+    "S": "B3",
+    "W": "A2",
+    "E": "C2"
+   }
+  },
+  "C2": {
+   "col": 2,
+   "row": 1,
+   "folder": "cells/C2/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": "B2",
+    "E": null
+   }
+  },
+  "A2": {
+   "col": 0,
+   "row": 1,
+   "folder": "cells/A2/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": "B2"
+   }
+  },
+  "B1": {
+   "col": 1,
+   "row": 0,
+   "folder": "cells/B1/",
+   "neighbours": {
+    "N": null,
+    "S": "B2",
+    "W": null,
+    "E": "C1"
+   }
+  },
+  "C1": {
+   "col": 2,
+   "row": 0,
+   "folder": "cells/C1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": "B1",
+    "E": null
+   }
+  }
+ }
+}
