@@ -1,0 +1,716 @@
+{
+ "format": "forest-map-kit-world",
+ "version": 2,
+ "generator": "Link's Adventure overworld builder",
+ "cols": 8,
+ "rows": 8,
+ "cellSize": 1248,
+ "pixelsPerMetre": 37,
+ "outerEdgesBlocked": true,
+ "cells": {
+  "D5": {
+   "col": 3,
+   "row": 4,
+   "folder": "cells/D5/",
+   "neighbours": {
+    "N": "D4",
+    "S": "D6",
+    "W": "C5",
+    "E": "E5"
+   }
+  },
+  "A1": {
+   "col": 0,
+   "row": 0,
+   "folder": "cells/A1/",
+   "neighbours": {
+    "N": null,
+    "S": "A2",
+    "W": null,
+    "E": "B1"
+   }
+  },
+  "B1": {
+   "col": 1,
+   "row": 0,
+   "folder": "cells/B1/",
+   "neighbours": {
+    "N": null,
+    "S": "B2",
+    "W": "A1",
+    "E": "C1"
+   }
+  },
+  "C1": {
+   "col": 2,
+   "row": 0,
+   "folder": "cells/C1/",
+   "neighbours": {
+    "N": null,
+    "S": "C2",
+    "W": "B1",
+    "E": "D1"
+   }
+  },
+  "D1": {
+   "col": 3,
+   "row": 0,
+   "folder": "cells/D1/",
+   "neighbours": {
+    "N": null,
+    "S": "D2",
+    "W": "C1",
+    "E": "E1"
+   }
+  },
+  "E1": {
+   "col": 4,
+   "row": 0,
+   "folder": "cells/E1/",
+   "neighbours": {
+    "N": null,
+    "S": "E2",
+    "W": "D1",
+    "E": "F1"
+   }
+  },
+  "F1": {
+   "col": 5,
+   "row": 0,
+   "folder": "cells/F1/",
+   "neighbours": {
+    "N": null,
+    "S": "F2",
+    "W": "E1",
+    "E": "G1"
+   }
+  },
+  "G1": {
+   "col": 6,
+   "row": 0,
+   "folder": "cells/G1/",
+   "neighbours": {
+    "N": null,
+    "S": "G2",
+    "W": "F1",
+    "E": "H1"
+   }
+  },
+  "H1": {
+   "col": 7,
+   "row": 0,
+   "folder": "cells/H1/",
+   "neighbours": {
+    "N": null,
+    "S": "H2",
+    "W": "G1",
+    "E": null
+   }
+  },
+  "A2": {
+   "col": 0,
+   "row": 1,
+   "folder": "cells/A2/",
+   "neighbours": {
+    "N": "A1",
+    "S": "A3",
+    "W": null,
+    "E": "B2"
+   }
+  },
+  "B2": {
+   "col": 1,
+   "row": 1,
+   "folder": "cells/B2/",
+   "neighbours": {
+    "N": "B1",
+    "S": "B3",
+    "W": "A2",
+    "E": "C2"
+   }
+  },
+  "C2": {
+   "col": 2,
+   "row": 1,
+   "folder": "cells/C2/",
+   "neighbours": {
+    "N": "C1",
+    "S": "C3",
+    "W": "B2",
+    "E": "D2"
+   }
+  },
+  "D2": {
+   "col": 3,
+   "row": 1,
+   "folder": "cells/D2/",
+   "neighbours": {
+    "N": "D1",
+    "S": "D3",
+    "W": "C2",
+    "E": "E2"
+   }
+  },
+  "E2": {
+   "col": 4,
+   "row": 1,
+   "folder": "cells/E2/",
+   "neighbours": {
+    "N": "E1",
+    "S": "E3",
+    "W": "D2",
+    "E": "F2"
+   }
+  },
+  "F2": {
+   "col": 5,
+   "row": 1,
+   "folder": "cells/F2/",
+   "neighbours": {
+    "N": "F1",
+    "S": "F3",
+    "W": "E2",
+    "E": "G2"
+   }
+  },
+  "G2": {
+   "col": 6,
+   "row": 1,
+   "folder": "cells/G2/",
+   "neighbours": {
+    "N": "G1",
+    "S": "G3",
+    "W": "F2",
+    "E": "H2"
+   }
+  },
+  "H2": {
+   "col": 7,
+   "row": 1,
+   "folder": "cells/H2/",
+   "neighbours": {
+    "N": "H1",
+    "S": "H3",
+    "W": "G2",
+    "E": null
+   }
+  },
+  "A3": {
+   "col": 0,
+   "row": 2,
+   "folder": "cells/A3/",
+   "neighbours": {
+    "N": "A2",
+    "S": "A4",
+    "W": null,
+    "E": "B3"
+   }
+  },
+  "B3": {
+   "col": 1,
+   "row": 2,
+   "folder": "cells/B3/",
+   "neighbours": {
+    "N": "B2",
+    "S": "B4",
+    "W": "A3",
+    "E": "C3"
+   }
+  },
+  "C3": {
+   "col": 2,
+   "row": 2,
+   "folder": "cells/C3/",
+   "neighbours": {
+    "N": "C2",
+    "S": "C4",
+    "W": "B3",
+    "E": "D3"
+   }
+  },
+  "D3": {
+   "col": 3,
+   "row": 2,
+   "folder": "cells/D3/",
+   "neighbours": {
+    "N": "D2",
+    "S": "D4",
+    "W": "C3",
+    "E": "E3"
+   }
+  },
+  "E3": {
+   "col": 4,
+   "row": 2,
+   "folder": "cells/E3/",
+   "neighbours": {
+    "N": "E2",
+    "S": "E4",
+    "W": "D3",
+    "E": "F3"
+   }
+  },
+  "F3": {
+   "col": 5,
+   "row": 2,
+   "folder": "cells/F3/",
+   "neighbours": {
+    "N": "F2",
+    "S": "F4",
+    "W": "E3",
+    "E": "G3"
+   }
+  },
+  "G3": {
+   "col": 6,
+   "row": 2,
+   "folder": "cells/G3/",
+   "neighbours": {
+    "N": "G2",
+    "S": "G4",
+    "W": "F3",
+    "E": "H3"
+   }
+  },
+  "H3": {
+   "col": 7,
+   "row": 2,
+   "folder": "cells/H3/",
+   "neighbours": {
+    "N": "H2",
+    "S": "H4",
+    "W": "G3",
+    "E": null
+   }
+  },
+  "A4": {
+   "col": 0,
+   "row": 3,
+   "folder": "cells/A4/",
+   "neighbours": {
+    "N": "A3",
+    "S": "A5",
+    "W": null,
+    "E": "B4"
+   }
+  },
+  "B4": {
+   "col": 1,
+   "row": 3,
+   "folder": "cells/B4/",
+   "neighbours": {
+    "N": "B3",
+    "S": "B5",
+    "W": "A4",
+    "E": "C4"
+   }
+  },
+  "C4": {
+   "col": 2,
+   "row": 3,
+   "folder": "cells/C4/",
+   "neighbours": {
+    "N": "C3",
+    "S": "C5",
+    "W": "B4",
+    "E": "D4"
+   }
+  },
+  "D4": {
+   "col": 3,
+   "row": 3,
+   "folder": "cells/D4/",
+   "neighbours": {
+    "N": "D3",
+    "S": "D5",
+    "W": "C4",
+    "E": "E4"
+   }
+  },
+  "E4": {
+   "col": 4,
+   "row": 3,
+   "folder": "cells/E4/",
+   "neighbours": {
+    "N": "E3",
+    "S": "E5",
+    "W": "D4",
+    "E": "F4"
+   }
+  },
+  "F4": {
+   "col": 5,
+   "row": 3,
+   "folder": "cells/F4/",
+   "neighbours": {
+    "N": "F3",
+    "S": "F5",
+    "W": "E4",
+    "E": "G4"
+   }
+  },
+  "G4": {
+   "col": 6,
+   "row": 3,
+   "folder": "cells/G4/",
+   "neighbours": {
+    "N": "G3",
+    "S": "G5",
+    "W": "F4",
+    "E": "H4"
+   }
+  },
+  "H4": {
+   "col": 7,
+   "row": 3,
+   "folder": "cells/H4/",
+   "neighbours": {
+    "N": "H3",
+    "S": "H5",
+    "W": "G4",
+    "E": null
+   }
+  },
+  "A5": {
+   "col": 0,
+   "row": 4,
+   "folder": "cells/A5/",
+   "neighbours": {
+    "N": "A4",
+    "S": "A6",
+    "W": null,
+    "E": "B5"
+   }
+  },
+  "B5": {
+   "col": 1,
+   "row": 4,
+   "folder": "cells/B5/",
+   "neighbours": {
+    "N": "B4",
+    "S": "B6",
+    "W": "A5",
+    "E": "C5"
+   }
+  },
+  "C5": {
+   "col": 2,
+   "row": 4,
+   "folder": "cells/C5/",
+   "neighbours": {
+    "N": "C4",
+    "S": "C6",
+    "W": "B5",
+    "E": "D5"
+   }
+  },
+  "E5": {
+   "col": 4,
+   "row": 4,
+   "folder": "cells/E5/",
+   "neighbours": {
+    "N": "E4",
+    "S": "E6",
+    "W": "D5",
+    "E": "F5"
+   }
+  },
+  "F5": {
+   "col": 5,
+   "row": 4,
+   "folder": "cells/F5/",
+   "neighbours": {
+    "N": "F4",
+    "S": "F6",
+    "W": "E5",
+    "E": "G5"
+   }
+  },
+  "G5": {
+   "col": 6,
+   "row": 4,
+   "folder": "cells/G5/",
+   "neighbours": {
+    "N": "G4",
+    "S": "G6",
+    "W": "F5",
+    "E": "H5"
+   }
+  },
+  "H5": {
+   "col": 7,
+   "row": 4,
+   "folder": "cells/H5/",
+   "neighbours": {
+    "N": "H4",
+    "S": "H6",
+    "W": "G5",
+    "E": null
+   }
+  },
+  "A6": {
+   "col": 0,
+   "row": 5,
+   "folder": "cells/A6/",
+   "neighbours": {
+    "N": "A5",
+    "S": "A7",
+    "W": null,
+    "E": "B6"
+   }
+  },
+  "B6": {
+   "col": 1,
+   "row": 5,
+   "folder": "cells/B6/",
+   "neighbours": {
+    "N": "B5",
+    "S": "B7",
+    "W": "A6",
+    "E": "C6"
+   }
+  },
+  "C6": {
+   "col": 2,
+   "row": 5,
+   "folder": "cells/C6/",
+   "neighbours": {
+    "N": "C5",
+    "S": "C7",
+    "W": "B6",
+    "E": "D6"
+   }
+  },
+  "D6": {
+   "col": 3,
+   "row": 5,
+   "folder": "cells/D6/",
+   "neighbours": {
+    "N": "D5",
+    "S": "D7",
+    "W": "C6",
+    "E": "E6"
+   }
+  },
+  "E6": {
+   "col": 4,
+   "row": 5,
+   "folder": "cells/E6/",
+   "neighbours": {
+    "N": "E5",
+    "S": "E7",
+    "W": "D6",
+    "E": "F6"
+   }
+  },
+  "F6": {
+   "col": 5,
+   "row": 5,
+   "folder": "cells/F6/",
+   "neighbours": {
+    "N": "F5",
+    "S": "F7",
+    "W": "E6",
+    "E": "G6"
+   }
+  },
+  "G6": {
+   "col": 6,
+   "row": 5,
+   "folder": "cells/G6/",
+   "neighbours": {
+    "N": "G5",
+    "S": "G7",
+    "W": "F6",
+    "E": "H6"
+   }
+  },
+  "H6": {
+   "col": 7,
+   "row": 5,
+   "folder": "cells/H6/",
+   "neighbours": {
+    "N": "H5",
+    "S": "H7",
+    "W": "G6",
+    "E": null
+   }
+  },
+  "A7": {
+   "col": 0,
+   "row": 6,
+   "folder": "cells/A7/",
+   "neighbours": {
+    "N": "A6",
+    "S": "A8",
+    "W": null,
+    "E": "B7"
+   }
+  },
+  "B7": {
+   "col": 1,
+   "row": 6,
+   "folder": "cells/B7/",
+   "neighbours": {
+    "N": "B6",
+    "S": "B8",
+    "W": "A7",
+    "E": "C7"
+   }
+  },
+  "C7": {
+   "col": 2,
+   "row": 6,
+   "folder": "cells/C7/",
+   "neighbours": {
+    "N": "C6",
+    "S": "C8",
+    "W": "B7",
+    "E": "D7"
+   }
+  },
+  "D7": {
+   "col": 3,
+   "row": 6,
+   "folder": "cells/D7/",
+   "neighbours": {
+    "N": "D6",
+    "S": "D8",
+    "W": "C7",
+    "E": "E7"
+   }
+  },
+  "E7": {
+   "col": 4,
+   "row": 6,
+   "folder": "cells/E7/",
+   "neighbours": {
+    "N": "E6",
+    "S": "E8",
+    "W": "D7",
+    "E": "F7"
+   }
+  },
+  "F7": {
+   "col": 5,
+   "row": 6,
+   "folder": "cells/F7/",
+   "neighbours": {
+    "N": "F6",
+    "S": "F8",
+    "W": "E7",
+    "E": "G7"
+   }
+  },
+  "G7": {
+   "col": 6,
+   "row": 6,
+   "folder": "cells/G7/",
+   "neighbours": {
+    "N": "G6",
+    "S": "G8",
+    "W": "F7",
+    "E": "H7"
+   }
+  },
+  "H7": {
+   "col": 7,
+   "row": 6,
+   "folder": "cells/H7/",
+   "neighbours": {
+    "N": "H6",
+    "S": "H8",
+    "W": "G7",
+    "E": null
+   }
+  },
+  "A8": {
+   "col": 0,
+   "row": 7,
+   "folder": "cells/A8/",
+   "neighbours": {
+    "N": "A7",
+    "S": null,
+    "W": null,
+    "E": "B8"
+   }
+  },
+  "B8": {
+   "col": 1,
+   "row": 7,
+   "folder": "cells/B8/",
+   "neighbours": {
+    "N": "B7",
+    "S": null,
+    "W": "A8",
+    "E": "C8"
+   }
+  },
+  "C8": {
+   "col": 2,
+   "row": 7,
+   "folder": "cells/C8/",
+   "neighbours": {
+    "N": "C7",
+    "S": null,
+    "W": "B8",
+    "E": "D8"
+   }
+  },
+  "D8": {
+   "col": 3,
+   "row": 7,
+   "folder": "cells/D8/",
+   "neighbours": {
+    "N": "D7",
+    "S": null,
+    "W": "C8",
+    "E": "E8"
+   }
+  },
+  "E8": {
+   "col": 4,
+   "row": 7,
+   "folder": "cells/E8/",
+   "neighbours": {
+    "N": "E7",
+    "S": null,
+    "W": "D8",
+    "E": "F8"
+   }
+  },
+  "F8": {
+   "col": 5,
+   "row": 7,
+   "folder": "cells/F8/",
+   "neighbours": {
+    "N": "F7",
+    "S": null,
+    "W": "E8",
+    "E": "G8"
+   }
+  },
+  "G8": {
+   "col": 6,
+   "row": 7,
+   "folder": "cells/G8/",
+   "neighbours": {
+    "N": "G7",
+    "S": null,
+    "W": "F8",
+    "E": "H8"
+   }
+  },
+  "H8": {
+   "col": 7,
+   "row": 7,
+   "folder": "cells/H8/",
+   "neighbours": {
+    "N": "H7",
+    "S": null,
+    "W": "G8",
+    "E": null
+   }
+  }
+ }
+}
