@@ -2,7 +2,7 @@
  "format": "forest-map-kit-world",
  "version": 2,
  "generator": "Link's Adventure dungeon builder",
- "name": "Tide Shrine",
+ "name": "Castle Keep",
  "cols": 3,
  "rows": 3,
  "cellSize": 1248,
@@ -61,17 +61,6 @@
     "N": null,
     "S": "B2",
     "W": null,
-    "E": "C1"
-   }
-  },
-  "C1": {
-   "col": 2,
-   "row": 0,
-   "folder": "cells/C1/",
-   "neighbours": {
-    "N": null,
-    "S": null,
-    "W": "B1",
     "E": null
    }
   }
