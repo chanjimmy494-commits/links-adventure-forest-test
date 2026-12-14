@@ -1,0 +1,222 @@
+{
+ "format": "forest-map-kit-world",
+ "version": 2,
+ "generator": "Link's Adventure interiors builder",
+ "name": "Interiors",
+ "cols": 6,
+ "rows": 4,
+ "cellSize": 1248,
+ "pixelsPerMetre": 37,
+ "outerEdgesBlocked": true,
+ "cells": {
+  "A1": {
+   "col": 0,
+   "row": 0,
+   "folder": "cells/A1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "B1": {
+   "col": 1,
+   "row": 0,
+   "folder": "cells/B1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "C1": {
+   "col": 2,
+   "row": 0,
+   "folder": "cells/C1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "D1": {
+   "col": 3,
+   "row": 0,
+   "folder": "cells/D1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "F1": {
+   "col": 5,
+   "row": 0,
+   "folder": "cells/F1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "A2": {
+   "col": 0,
+   "row": 1,
+   "folder": "cells/A2/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "E1": {
+   "col": 4,
+   "row": 0,
+   "folder": "cells/E1/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "B2": {
+   "col": 1,
+   "row": 1,
+   "folder": "cells/B2/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "F2": {
+   "col": 5,
+   "row": 1,
+   "folder": "cells/F2/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "A3": {
+   "col": 0,
+   "row": 2,
+   "folder": "cells/A3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "B3": {
+   "col": 1,
+   "row": 2,
+   "folder": "cells/B3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "C3": {
+   "col": 2,
+   "row": 2,
+   "folder": "cells/C3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "D3": {
+   "col": 3,
+   "row": 2,
+   "folder": "cells/D3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "E3": {
+   "col": 4,
+   "row": 2,
+   "folder": "cells/E3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "F3": {
+   "col": 5,
+   "row": 2,
+   "folder": "cells/F3/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "A4": {
+   "col": 0,
+   "row": 3,
+   "folder": "cells/A4/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "B4": {
+   "col": 1,
+   "row": 3,
+   "folder": "cells/B4/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "C4": {
+   "col": 2,
+   "row": 3,
+   "folder": "cells/C4/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  },
+  "D4": {
+   "col": 3,
+   "row": 3,
+   "folder": "cells/D4/",
+   "neighbours": {
+    "N": null,
+    "S": null,
+    "W": null,
+    "E": null
+   }
+  }
+ }
+}
