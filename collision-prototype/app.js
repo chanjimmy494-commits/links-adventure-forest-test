@@ -2,7 +2,7 @@
 'use strict';
 const REPO='https://raw.githubusercontent.com/chanjimmy494-commits/links-adventure-forest-test/main/';
 const MAP_ZIP=REPO+'alttp-light-world-4x-16384.zip';
-const HERO_ROOT=REPO+'Links_Adventure_GitHub_Upload_Part_02/sprites/hero/run/';
+const HERO_ROOTS={north:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/',south:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/',east:REPO+'Links_Adventure_GitHub_Upload_Part_02/sprites/hero/run/',west:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/'};
 const MAP_SIZE=16384, TILE=32, GRID=MAP_SIZE/TILE, STORAGE_KEY='links-adventure-collision-v1';
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const loading=document.getElementById('loading'),notice=document.getElementById('notice'),stats=document.getElementById('stats');
@@ -44,7 +44,7 @@ async function init(){
   const response=await fetch(MAP_ZIP);if(!response.ok)throw Error('Map archive request failed ('+response.status+').');
   const {image,name}=await unzipFirstPng(await response.arrayBuffer());mapImage=image;
   say('Map loaded: '+name+'. Loading Hero of Legend animations…');
-  for(const d of dirs){heroFrames[d]=[];for(let i=0;i<8;i++){const file=String(i).padStart(3,'0')+'.png';try{heroFrames[d].push(await loadImage(HERO_ROOT+d+'/'+file))}catch(e){if(i===0)throw e;break}}}
+  for(const d of dirs){heroFrames[d]=[];for(let i=0;i<8;i++){const file=String(i).padStart(3,'0')+'.png';try{heroFrames[d].push(await loadImage(HERO_ROOTS[d]+d+'/'+file))}catch(e){if(i===0)throw e;break}}}
   const saved=localStorage.getItem(STORAGE_KEY);if(saved){const data=JSON.parse(saved);if(data.tileSize===TILE&&Array.isArray(data.solid))solids=new Set(data.solid)}
   loading.remove();say('Ready. Collision layer is editable; press E to begin painting.');requestAnimationFrame(loop);
  }catch(e){loading.textContent='Unable to load prototype: '+e.message;say('Check that the repository assets are publicly readable.');console.error(e)}
