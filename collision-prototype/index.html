@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Link's Adventure — Overworld Collision Prototype</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><strong>Link's Adventure</strong><span>Overworld movement &amp; collision prototype</span></header>
+<main>
+  <section id="stage"><canvas id="view" aria-label="Overworld prototype"></canvas><div id="loading">Loading the 16,384 × 16,384 overworld…</div><div id="notice" role="status"></div></section>
+  <aside>
+    <h1>Prototype controls</h1>
+    <p><b>Move</b> WASD or arrow keys. Diagonal movement is normalized; the Hero faces the nearest cardinal direction.</p>
+    <p><b>Collision editor</b> Press <kbd>E</kbd> to toggle editing. Left-click/drag paints solid terrain; right-click/drag erases it. Use the mouse wheel to zoom.</p>
+    <p><b>Camera</b> Follows the Hero across the continuous map. The map is rendered from the visible camera region rather than scaled to the screen all at once.</p>
+    <div class="tools">
+      <button id="edit">Enable collision editing (E)</button>
+      <button id="save">Save collision locally</button>
+      <button id="export">Export collision.json</button>
+      <button id="reset">Clear collision layer</button>
+    </div>
+    <div id="stats"></div>
+    <p class="warning">Collision starts unpainted. The map image alone does not provide reliable walkability data, so terrain must be marked deliberately. No guessed collision is being presented as complete.</p>
+    <p class="small">This is an isolated prototype. It does not change the existing game, dungeon data, or production assets.</p>
+  </aside>
+</main>
+<script src="./app.js"></script>
+</body>
+</html>
