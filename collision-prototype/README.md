@@ -4,8 +4,8 @@ This is an isolated prototype in `/collision-prototype/`. It does not replace or
 
 ## Included
 - Loads the 16,384 × 16,384 Light World PNG from the ZIP committed at the repository root.
-- Uses the existing Hero of Legend four-cardinal-direction run sprites.
-- Normalized eight-way keyboard movement, with cardinal facing.
+- Uses the repository's `Links_Adventure_Loop/sprites/hero_swordsman.png` Link-style swordsman sprite sheet for four cardinal facings.
+- Normalized eight-way keyboard and on-screen touch movement, with cardinal facing. The touch directional pad supports press-and-hold movement.
 - Camera follow over one continuous world image.
 - Independent 32-pixel collision grid with an editor overlay.
 - Local browser save and `collision.json` export.
