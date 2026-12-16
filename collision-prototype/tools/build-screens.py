@@ -3,6 +3,7 @@
 import json, zipfile
 from pathlib import Path
 from PIL import Image
+Image.MAX_IMAGE_PIXELS = None  # trusted, fixed-size project source map (16K x 16K)
 ROOT=Path(__file__).resolve().parents[2]
 ZIP=ROOT/"alttp-light-world-4x-16384.zip"
 OUT=ROOT/"collision-prototype"/"screens"
