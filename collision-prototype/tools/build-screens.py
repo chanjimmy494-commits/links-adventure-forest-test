@@ -3,7 +3,7 @@
 import json, zipfile
 from pathlib import Path
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 ZIP=ROOT/"alttp-light-world-4x-16384.zip"
 OUT=ROOT/"collision-prototype"/"screens"
 MASTER=ROOT/"collision-prototype"/"collision-source.json"
