@@ -2,7 +2,7 @@
 'use strict';
 const ROOT='./screens/',MAP=16384,SIZE=2048,TILE=32,GRID=512,ROWS={south:0,west:1,east:2,north:3};
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),loading=document.getElementById('loading'),notice=document.getElementById('notice'),stats=document.getElementById('stats');
-let index=null,cache=new Map(),heroSheet=null,camera={x:8192,y:8192,zoom:1},hero={x:8192,y:8192,face:'south',moving:false,frame:0},keys=new Set(),touchDirs=new Set(),editing=false,painting=false,paintValue=1,lastTime=0,queue=[],busy=false;
+let index=null,cache=new Map(),heroSheet=null,camera={x:9216,y:7168,zoom:1},hero={x:9216,y:7168,face:'south',moving:false,frame:0},keys=new Set(),touchDirs=new Set(),editing=false,painting=false,paintValue=1,lastTime=0,queue=[],busy=false;
 const isPhone=()=>matchMedia('(max-width:850px), (pointer:coarse)').matches;
 const name=(x,y)=>String.fromCharCode(65+x)+(y+1);
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0)}
