@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build seamless 8x8 screen assets from the authoritative Light World ZIP."""
+"""Build seamless 8x8 screen assets from the authoritative Light World ZIP.
+Serial build rerun: 2026-12-16.
+"""
 import json, zipfile
 from pathlib import Path
 from PIL import Image
