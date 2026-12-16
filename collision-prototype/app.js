@@ -2,11 +2,12 @@
 'use strict';
 const REPO='https://raw.githubusercontent.com/chanjimmy494-commits/links-adventure-forest-test/main/';
 const MAP_ZIP=REPO+'alttp-light-world-4x-16384.zip';
-const HERO_ROOTS={north:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/',south:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/',east:REPO+'Links_Adventure_GitHub_Upload_Part_02/sprites/hero/run/',west:REPO+'Links_Adventure_GitHub_Upload_Part_03/sprites/hero/run/'};
+const HERO_SHEET=REPO+'Links_Adventure_Loop/sprites/hero_swordsman.png';
+const HERO_ROWS={south:0,west:1,east:2,north:3},HERO_FRAME_SIZE=48,HERO_FRAME_COUNT=12;
 const MAP_SIZE=16384, TILE=32, GRID=MAP_SIZE/TILE, STORAGE_KEY='links-adventure-collision-v1';
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const loading=document.getElementById('loading'),notice=document.getElementById('notice'),stats=document.getElementById('stats');
-let mapImage=null,heroFrames={},camera={x:MAP_SIZE/2,y:MAP_SIZE/2,zoom:1},hero={x:MAP_SIZE/2,y:MAP_SIZE/2,face:'south',moving:false,frame:0};
+let mapImage=null,heroSheet=null,camera={x:MAP_SIZE/2,y:MAP_SIZE/2,zoom:1},hero={x:MAP_SIZE/2,y:MAP_SIZE/2,face:'south',moving:false,frame:0};
 let solids=new Set(),editing=false,painting=false,paintValue=1,lastTime=0,keys=new Set(),touchDirs=new Set();
 const dirs=['north','south','east','west'];
 function say(s){notice.textContent=s}
@@ -43,8 +44,8 @@ async function init(){
   say('Downloading and decoding the map archive…');
   const response=await fetch(MAP_ZIP);if(!response.ok)throw Error('Map archive request failed ('+response.status+').');
   const {image,name}=await unzipFirstPng(await response.arrayBuffer());mapImage=image;
-  say('Map loaded: '+name+'. Loading Hero of Legend animations…');
-  for(const d of dirs){heroFrames[d]=[];for(let i=0;i<8;i++){const file=String(i).padStart(3,'0')+'.png';try{heroFrames[d].push(await loadImage(HERO_ROOTS[d]+d+'/'+file))}catch(e){if(i===0)throw e;break}}}
+  say('Map loaded: '+name+'. Loading Hero of Legend sprite sheet…');
+  heroSheet=await loadImage(HERO_SHEET);
   const saved=localStorage.getItem(STORAGE_KEY);if(saved){const data=JSON.parse(saved);if(data.tileSize===TILE&&Array.isArray(data.solid))solids=new Set(data.solid)}
   loading.remove();say('Ready. Collision layer is editable; press E to begin painting.');requestAnimationFrame(loop);
  }catch(e){loading.textContent='Unable to load prototype: '+e.message;say('Check that the repository assets are publicly readable.');console.error(e)}
@@ -55,12 +56,12 @@ function canMove(x,y){const r=13;return !blocked(x-r,y-r)&&!blocked(x+r,y-r)&&!b
 function move(dt){
  const dx=(keys.has('ArrowRight')||keys.has('d')||touchDirs.has('east')?1:0)-(keys.has('ArrowLeft')||keys.has('a')||touchDirs.has('west')?1:0);
  const dy=(keys.has('ArrowDown')||keys.has('s')||touchDirs.has('south')?1:0)-(keys.has('ArrowUp')||keys.has('w')||touchDirs.has('north')?1:0);
- hero.moving=!!(dx||dy);if(!hero.moving)return;
+ hero.moving=!!(dx||dy);if(!hero.moving){hero.frame=0;return;}
  const n=Math.hypot(dx,dy),vx=dx/n,vy=dy/n,speed=190*dt;
  if(Math.abs(dx)>Math.abs(dy))hero.face=dx>0?'east':'west';else hero.face=dy>0?'south':'north';
  const nx=hero.x+vx*speed,ny=hero.y+vy*speed;
  if(canMove(nx,hero.y))hero.x=nx;if(canMove(hero.x,ny))hero.y=ny;
- hero.frame=(hero.frame+dt*9)%Math.max(1,heroFrames[hero.face].length);
+ hero.frame=(hero.frame+dt*9)%HERO_FRAME_COUNT;
 }
 function draw(){
  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;
@@ -74,9 +75,8 @@ function draw(){
   ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;
   if(camera.zoom>=1){ctx.beginPath();for(let x=x0;x<=x1;x++){let px=(x*TILE-sx)*camera.zoom;ctx.moveTo(px,0);ctx.lineTo(px,h)}for(let y=y0;y<=y1;y++){let py=(y*TILE-sy)*camera.zoom;ctx.moveTo(0,py);ctx.lineTo(w,py)}ctx.stroke()}
  }
- const spriteList=heroFrames[hero.face]||[],sprite=spriteList[Math.floor(hero.frame)%Math.max(1,spriteList.length)];
  const px=(hero.x-sx)*camera.zoom,py=(hero.y-sy)*camera.zoom;
- if(sprite)ctx.drawImage(sprite,px-22*camera.zoom,py-30*camera.zoom,44*camera.zoom,60*camera.zoom);
+ if(heroSheet){const frame=hero.moving?Math.floor(hero.frame)%HERO_FRAME_COUNT:0,row=HERO_ROWS[hero.face];ctx.drawImage(heroSheet,frame*HERO_FRAME_SIZE,row*HERO_FRAME_SIZE,HERO_FRAME_SIZE,HERO_FRAME_SIZE,px-24*camera.zoom,py-24*camera.zoom,48*camera.zoom,48*camera.zoom);}
  else{ctx.fillStyle='#f2d46d';ctx.beginPath();ctx.arc(px,py,12,0,Math.PI*2);ctx.fill()}
  stats.textContent='World: '+Math.round(hero.x)+', '+Math.round(hero.y)+'\nCamera zoom: '+camera.zoom.toFixed(2)+'×\nSolid cells: '+solids.size+' / '+(GRID*GRID)+'\nEditing: '+(editing?'ON':'OFF');
 }
