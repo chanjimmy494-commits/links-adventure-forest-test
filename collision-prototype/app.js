@@ -7,7 +7,7 @@ const MAP_SIZE=16384, TILE=32, GRID=MAP_SIZE/TILE, STORAGE_KEY='links-adventure-
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const loading=document.getElementById('loading'),notice=document.getElementById('notice'),stats=document.getElementById('stats');
 let mapImage=null,heroFrames={},camera={x:MAP_SIZE/2,y:MAP_SIZE/2,zoom:1},hero={x:MAP_SIZE/2,y:MAP_SIZE/2,face:'south',moving:false,frame:0};
-let solids=new Set(),editing=false,painting=false,paintValue=1,lastTime=0,keys=new Set();
+let solids=new Set(),editing=false,painting=false,paintValue=1,lastTime=0,keys=new Set(),touchDirs=new Set();
 const dirs=['north','south','east','west'];
 function say(s){notice.textContent=s}
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0)}
@@ -53,8 +53,8 @@ function worldAt(sx,sy){const r=canvas.getBoundingClientRect(),w=r.width,h=r.hei
 function blocked(x,y){const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(tx<0||ty<0||tx>=GRID||ty>=GRID)return true;return solids.has(ty*GRID+tx)}
 function canMove(x,y){const r=13;return !blocked(x-r,y-r)&&!blocked(x+r,y-r)&&!blocked(x-r,y+r)&&!blocked(x+r,y+r)}
 function move(dt){
- const dx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);
- const dy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);
+ const dx=(keys.has('ArrowRight')||keys.has('d')||touchDirs.has('east')?1:0)-(keys.has('ArrowLeft')||keys.has('a')||touchDirs.has('west')?1:0);
+ const dy=(keys.has('ArrowDown')||keys.has('s')||touchDirs.has('south')?1:0)-(keys.has('ArrowUp')||keys.has('w')||touchDirs.has('north')?1:0);
  hero.moving=!!(dx||dy);if(!hero.moving)return;
  const n=Math.hypot(dx,dy),vx=dx/n,vy=dy/n,speed=190*dt;
  if(Math.abs(dx)>Math.abs(dy))hero.face=dx>0?'east':'west';else hero.face=dy>0?'south':'north';
@@ -89,7 +89,8 @@ document.getElementById('export').onclick=()=>{const data={version:1,mapSize:MAP
 document.getElementById('reset').onclick=()=>{if(confirm('Clear every painted solid cell?')){solids.clear();localStorage.removeItem(STORAGE_KEY);say('Collision layer cleared.');}};
 window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(k==='e'&&!e.repeat)toggleEdit();keys.add(k)});
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-window.addEventListener('blur',()=>keys.clear());
+window.addEventListener('blur',()=>{keys.clear();touchDirs.clear()});
+document.querySelectorAll('[data-touch-dir]').forEach(button=>{const dir=button.dataset.touchDir;const release=()=>touchDirs.delete(dir);button.addEventListener('pointerdown',e=>{e.preventDefault();touchDirs.add(dir);button.setPointerCapture(e.pointerId)});button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{if(!editing)return;painting=true;paintValue=e.button===2?0:1;canvas.setPointerCapture(e.pointerId);paintAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointermove',e=>paintAt(e.clientX,e.clientY));
